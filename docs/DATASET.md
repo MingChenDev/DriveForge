@@ -1,0 +1,9 @@
+# Dataset contract
+
+Extract v1.0-mini or v1.0-trainval under data/raw alongside samples/CAM_FRONT. Change root to an absolute path on a larger disk if necessary. Use forward slashes in Windows YAML. Set cameras to a list of available CAM channels. Keep mini and trainval in distinct run directories.
+
+The native reader follows the [nuScenes devkit](https://github.com/nutonomy/nuscenes-devkit) conventions without importing its visualization dependencies. It joins keyframe sample_data to sample, calibrated_sensor, sensor and ego_pose. Sample annotations join through instance to category. Metadata includes camera microsecond time, scene, sample and data tokens, image dimensions and absolute path, calibration, pose, provenance, split and objects. Missing files and broken joins fail the run. Image headers and size are checked. A full decode occurs on model use.
+
+For local corners (±length/2, ±width/2, ±height/2), rotate by the annotation quaternion and add its center. Apply inverse ego pose then inverse sensor calibration. For each transform use Rᵀ(p−t). Clip all twelve edges to z ≥ 0.1 m. Divide Kp by depth, enclose projected points and clamp to the image. Reject subpixel extents, unsupported categories and visibility below the configured token. Bounds are approximate projected cuboids, with no occlusion reasoning or camera-specific human 2D labeling. Projection of a clipped envelope can overinclude edge objects.
+
+Shuffle sorted scenes with seed 42. Allocate roughly 8.5% each to validation and local held-out, at least one each. Cap each split proportionally, sampling ordered sequences within shuffled scene-camera groups. This can truncate the final scene or omit cameras at the cap. Stride changes the effective period. Check metrics.samples, categories and world.windows before comparing runs. Official challenge test data is excluded.

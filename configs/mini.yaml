@@ -1,0 +1,32 @@
+root: data/raw
+version: v1.0-mini
+cameras: [CAM_FRONT]
+seed: 42
+limit: 12000
+stride: 1
+visibility: 2
+classes: [car, truck, bus, pedestrian, bicycle, motorcycle]
+context: 8
+horizon: 4
+dim: 256
+hidden: 128
+epochs: 25
+patience: 4
+batch: 32
+device: cuda
+threshold: 0.3
+iou: 0.3
+misses: 2
+budget: 0.2
+weights: [3, 1, 2, 1, 2]
+vlm_epochs: 2
+accumulate: 8
+rank: 16
+lr: 0.0001
+pixels: 262144
+length: 1536
+infer_batch: 1
+prompt: "Return only JSON with objects_present (unique list) and object_counts (positive integers for present categories only). Count visible objects from these classes only: "
+qwen: models/qwen
+dino: models/dino
+encoder: models/resnet18-f37072fd.pth

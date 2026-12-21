@@ -1,0 +1,7 @@
+version: synthetic
+device: cpu
+dim: 16
+hidden: 32
+epochs: 12
+context: 8
+horizon: 4

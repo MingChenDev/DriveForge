@@ -1,0 +1,9 @@
+# Visual instruction tuning
+
+[Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct) is loaded only from local weights. Prime the directories with scripts/download.py. Training derives sorted presence and counts from projected objects. A sample response is {"objects_present":["car"],"object_counts":{"car":2}}. These counts inherit all filtering and projection errors.
+
+The processor inserts the image placeholder and expands vision tokens for the resized RGB frame. encode separately renders a generation prompt and a complete assistant turn. It checks the token prefix, masks prefix labels with −100, and rejects overlength sequences. Cross entropy covers the response and template terminator. Left padding keeps batched generation aligned. Greedy decoding permits 192 new tokens. Invalid JSON is retained with raw text.
+
+Default LoRA uses rank 16, alpha 32 on language attention Q and V only. The frozen base uses BF16 when supported. Non-reentrant checkpointing trades compute for activation memory. AdamW accumulates eight single-image losses per update, including correctly scaled partial groups. Validate each epoch, save the best adapter and resume the last optimizer state. Inspect first gradient, trainable count and steps. For optional QLoRA install bitsandbytes==0.47.0 and set qlora: true in a separate config. This untested path uses NF4 and double quantization for both evaluation variants. Confirm compatibility with the local driver before a full run.
+
+Evaluate before training to get baseline only. Run again after training to reuse baseline predictions and add tuned predictions. The dashboard reports aggregate stage memory. Generation seconds include preprocessing and decoding, divided by batch size. No warmup exclusion. Model loading is excluded from per-image latency.
